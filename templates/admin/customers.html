@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Registered customers</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-8 col-md-5"><label class="visually-hidden" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ keyword }}" placeholder="Search by name or email"></div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit">Search</button>
+    {% if keyword %}<a class="btn btn-outline-secondary" href="{{ url_for('admin_customers') }}">Clear</a>{% endif %}</div>
+</form>
+{% if not customers %}
+  <div class="alert alert-info">No customers found{% if keyword %} for “{{ keyword }}”{% endif %}.</div>
+{% else %}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Name</th><th>Email</th><th>Phone number</th><th>Address</th><th></th></tr></thead>
+  <tbody>{% for c in customers %}<tr><td class="fw-semibold">{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.address }}</td>
+    <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_customer_detail', customer_id=c.id) }}">Details</a></td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+{% endblock %}

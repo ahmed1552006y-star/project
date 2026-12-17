@@ -1,0 +1,21 @@
+{% macro food_image(item, size='') %}
+  {% if item.image_url %}
+    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="food-img {{ size }}" loading="lazy">
+  {% else %}
+    <div class="food-emoji {{ size }}" role="img" aria-label="{{ item.name }}">{{ item.category|emoji }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro field(name, label, form, errors, type='text', placeholder='', required=True, autocomplete='') %}
+  <div class="mb-3">
+    <label for="{{ name }}" class="form-label fw-semibold">{{ label }}</label>
+    <input type="{{ type }}" class="form-control{% if errors.get(name) %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}"
+           value="{{ form.get(name, '') if type != 'password' else '' }}" placeholder="{{ placeholder }}"
+           {% if required %}required{% endif %} {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}>
+    {% if errors.get(name) %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro status_badge(status, big=False) %}
+  <span class="badge bg-{{ status|status_class }}{% if big %} fs-6{% endif %}">{{ status }}</span>
+{% endmacro %}

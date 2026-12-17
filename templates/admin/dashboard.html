@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Admin dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat g1"><div>Total revenue</div><div class="num">{{ stats.revenue|money }}</div><small>{{ currency }} (successful payments)</small></div></div>
+  <div class="col-6 col-lg-3"><div class="stat g2"><div>Orders</div><div class="num">{{ stats.orders }}</div><small>{{ stats.pending }} pending</small></div></div>
+  <div class="col-6 col-lg-3"><div class="stat g3"><div>Food items</div><div class="num">{{ stats["items"] }}</div><small>{{ stats.disabled }} disabled</small></div></div>
+  <div class="col-6 col-lg-3"><div class="stat g4"><div>Customers</div><div class="num">{{ stats.customers }}</div><small>registered</small></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header d-flex justify-content-between"><span>Latest orders</span><a href="{{ url_for('admin_orders') }}">View all</a></div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Order</th><th>Customer</th><th class="text-end">Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>{% for o in recent %}<tr><td>#{{ o.id }}</td><td>{{ o.customer_name }}</td><td class="text-end">{{ o.total|money }}</td>
+        <td><span class="badge bg-{{ o.status|status_class }}">{{ o.status }}</span></td>
+        <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_order_detail', order_id=o.id) }}">Open</a></td></tr>
+      {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No orders yet.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Quick actions</div><div class="list-group list-group-flush">
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin_food_new') }}">➕ Add a food item</a>
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin_orders', status='Pending') }}">🕒 Pending orders ({{ counts['Pending'] }})</a>
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin_transactions') }}">💳 Payment transactions</a>
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin_customers') }}">👥 Registered customers</a>
+  </div></div></div>
+</div>
+{% endblock %}

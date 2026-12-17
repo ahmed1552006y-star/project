@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card auth-card shadow-sm"><div class="card-body">
+  <div class="text-center mb-3"><div class="auth-icon">📝</div><h1 class="h3">Create your account</h1>
+    <p class="text-muted mb-0">Register to order your favourite food.</p></div>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ field('name', 'Full name', form, errors, autocomplete='name') }}
+    {{ field('email', 'Email', form, errors, 'email', 'you@example.com', autocomplete='email') }}
+    {{ field('password', 'Password', form, errors, 'password', 'At least 8 characters, letters and digits', autocomplete='new-password') }}
+    {{ field('phone', 'Phone number', form, errors, 'tel', '01012345678', autocomplete='tel') }}
+    {{ field('address', 'Delivery address', form, errors, autocomplete='street-address') }}
+    <button class="btn btn-primary w-100 btn-lg" type="submit">Register</button>
+  </form>
+  <p class="text-center mt-3 mb-0">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div></div>
+{% endblock %}

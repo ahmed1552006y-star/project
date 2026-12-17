@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import food_image %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Checkout</h1>
+{% if retry %}
+<div class="alert alert-warning">Your order <strong>#{{ order.id }}</strong> is saved but not paid yet. Choose a payment method to complete it.</div>
+{% endif %}
+<form method="post" action="{{ url_for('place_order') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4"><div class="card-header">1. Order summary</div>
+      <ul class="list-group list-group-flush">
+      {% if retry %}
+        {% for oi in order_items %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ oi.quantity }} × {{ oi.name }}</span><span>{{ oi.subtotal|money }} {{ currency }}</span></li>
+        {% endfor %}
+      {% else %}
+        {% for ci in cart.items %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ ci.quantity }} × {{ ci.food_item.name }}</span><span>{{ ci.subtotal|money }} {{ currency }}</span></li>
+        {% endfor %}
+      {% endif %}
+      </ul>
+    </div>
+
+    <div class="card mb-4"><div class="card-header">2. Delivery address</div><div class="card-body">
+      {% if retry %}
+        <p class="mb-0">{{ address }}</p>
+      {% else %}
+        <label for="delivery_address" class="form-label visually-hidden">Delivery address</label>
+        <textarea class="form-control" id="delivery_address" name="delivery_address" rows="2" required minlength="5">{{ address }}</textarea>
+      {% endif %}
+    </div></div>
+
+    <div class="card"><div class="card-header">3. Payment method</div><div class="card-body">
+      <label class="pay-option"><input class="form-check-input me-2" type="radio" name="payment_method" value="Credit Card" required> 💳 <strong>Credit Card</strong></label>
+      <label class="pay-option"><input class="form-check-input me-2" type="radio" name="payment_method" value="Digital Wallet"> 📱 <strong>Digital Wallet</strong></label>
+      <label class="pay-option"><input class="form-check-input me-2" type="radio" name="payment_method" value="COD"> 💵 <strong>Cash on Delivery</strong></label>
+
+      <div id="pay-card" class="d-none border rounded-3 p-3 mt-3 bg-white">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="card_number">Card number</label>
+            <input class="form-control" id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" data-req="1"></div>
+          <div class="col-12"><label class="form-label" for="card_name">Name on card</label>
+            <input class="form-control" id="card_name" name="card_name" autocomplete="cc-name" data-req="1"></div>
+          <div class="col-6"><label class="form-label" for="card_expiry">Expiry (MM/YY)</label>
+            <input class="form-control" id="card_expiry" name="card_expiry" placeholder="12/30" autocomplete="cc-exp" data-req="1"></div>
+          <div class="col-6"><label class="form-label" for="card_cvv">CVV</label>
+            <input class="form-control" id="card_cvv" name="card_cvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" data-req="1"></div>
+        </div>
+        <div class="form-text mt-2">Demo card: 4242 4242 4242 4242. Card details are sent to the payment gateway and never stored.</div>
+      </div>
+      <div id="pay-wallet" class="d-none border rounded-3 p-3 mt-3 bg-white">
+        <div class="row g-3">
+          <div class="col-md-7"><label class="form-label" for="wallet_number">Wallet number</label>
+            <input class="form-control" id="wallet_number" name="wallet_number" inputmode="numeric" placeholder="01012345678" data-req="1"></div>
+          <div class="col-md-5"><label class="form-label" for="wallet_pin">Wallet PIN</label>
+            <input class="form-control" type="password" id="wallet_pin" name="wallet_pin" inputmode="numeric" maxlength="6" data-req="1"></div>
+        </div>
+      </div>
+      <div id="pay-cod" class="d-none alert alert-info mt-3 mb-0">No payment details needed. You will pay <strong>{{ total|money }} {{ currency }}</strong> in cash when the order is delivered.</div>
+    </div></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm position-sticky" style="top:90px"><div class="card-body">
+      <h5>Total to pay</h5>
+      <div class="price-tag display-6 mb-3">{{ total|money }} <small class="fs-5">{{ currency }}</small></div>
+      <button id="place-order-btn" class="btn btn-primary btn-lg w-100" type="submit" disabled>Confirm &amp; place order</button>
+      {% if not retry %}<a class="btn btn-link w-100 mt-1" href="{{ url_for('view_cart') }}">Back to cart</a>{% endif %}
+    </div></div>
+  </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">📦 My orders</h1>
+{% if not orders %}
+  <div class="card text-center py-5"><div class="card-body">
+    <div class="display-3">📭</div>
+    <h4>You have not placed any orders yet</h4>
+    <p class="text-muted">When you order, you can follow it here.</p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">Browse the menu</a>
+  </div></div>
+{% else %}
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Order</th><th>Date</th><th class="text-end">Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td class="fw-semibold">#{{ o.id }}</td>
+      <td>{{ o.order_date }}</td>
+      <td class="text-end">{{ o.total|money }} {{ currency }}</td>
+      <td>{{ o.payment_method or '-' }} {% if o.payment_status %}<span class="badge bg-{{ o.payment_status|status_class }}">{{ o.payment_status }}</span>{% endif %}</td>
+      <td><span class="badge bg-{{ o.status|status_class }}">{{ o.status }}</span></td>
+      <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('track_order', order_id=o.id) }}">Track</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import food_image %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<section class="hero mb-4">
+  <span class="hero-emoji">🥗</span>
+  <h1 class="display-6">Fresh food, delivered to your door</h1>
+  <p class="mb-0 fs-5">Browse our menu by category, add your favourites to the cart and track your order in real time.</p>
+</section>
+
+<ul class="nav nav-pills mb-4 flex-wrap gap-2" aria-label="Categories">
+  <li class="nav-item"><a class="nav-link {% if not selected %}active{% endif %}" href="{{ url_for('home') }}">All</a></li>
+  {% for c in categories %}
+  <li class="nav-item"><a class="nav-link {% if selected == c %}active{% endif %}" href="{{ url_for('home', category=c) }}">{{ c|emoji }} {{ c }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if not grouped %}
+  <div class="alert alert-info">No food items are available right now. Please check back soon.</div>
+{% endif %}
+
+{% for category, items in grouped.items() %}
+<h3 class="cat-title mb-3 mt-4">{{ category|emoji }} {{ category }}</h3>
+<div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4">
+  {% for item in items %}
+  <div class="col">
+    <div class="card food-card">
+      <a href="{{ url_for('item_details', food_item_id=item.id) }}" class="text-decoration-none">{{ food_image(item) }}</a>
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <h5 class="card-title mb-1">{{ item.name }}</h5>
+          <span class="price-tag text-nowrap">{{ item.price|money }} <small>{{ currency }}</small></span>
+        </div>
+        <p class="card-text text-muted small flex-grow-1">{{ item.description|truncate(85) }}</p>
+        <div class="d-flex gap-2 align-items-center">
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('item_details', food_item_id=item.id) }}">Details</a>
+          {% if role == 'customer' %}
+          <form method="post" action="{{ url_for('add_to_cart') }}" class="ms-auto">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="food_item_id" value="{{ item.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+            <button class="btn btn-primary btn-sm" type="submit">+ Add to cart</button>
+          </form>
+          {% elif not role %}
+          <a class="btn btn-primary btn-sm ms-auto" href="{{ url_for('login', next=url_for('item_details', food_item_id=item.id)) }}">Log in to order</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

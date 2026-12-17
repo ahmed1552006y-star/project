@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Payment transactions</h1>
+<div class="card mb-4"><div class="card-body">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-sm-4 col-md-3"><label class="form-label mb-1" for="from">From</label><input type="date" class="form-control" id="from" name="from" value="{{ date_from }}"></div>
+    <div class="col-sm-4 col-md-3"><label class="form-label mb-1" for="to">To</label><input type="date" class="form-control" id="to" name="to" value="{{ date_to }}"></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Filter</button> <a class="btn btn-outline-secondary" href="{{ url_for('admin_transactions') }}">Reset</a></div>
+    <div class="col-md text-md-end"><span class="text-muted">Total revenue{% if filtered %} (selected period){% endif %}:</span>
+      <span class="price-tag fs-4">{{ revenue|money }} {{ currency }}</span></div>
+  </form>
+  <div class="form-text">Revenue counts successful payments only. Leave “To” empty to see a single day.</div>
+</div></div>
+{% if not transactions %}
+  <div class="alert alert-info">No transactions found.</div>
+{% else %}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Transaction ID</th><th>Order ID</th><th>Payment method</th><th>Status</th><th class="text-end">Amount</th><th>Date</th></tr></thead>
+  <tbody>{% for t in transactions %}<tr><td>#{{ t.id }}</td><td><a href="{{ url_for('admin_order_detail', order_id=t.order_id) }}">#{{ t.order_id }}</a></td>
+    <td>{{ t.method }}</td><td><span class="badge bg-{{ t.status|status_class }}">{{ t.status }}</span></td>
+    <td class="text-end">{{ t.amount|money }} {{ currency }}</td><td>{{ t.date }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+{% endblock %}

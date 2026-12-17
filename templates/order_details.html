@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+{% set icons = ['🕒', '👨‍🍳', '🛵', '✅'] %}
+{% set idx = statuses.index(order.status) %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('my_orders') }}">My Orders</a></li>
+  <li class="breadcrumb-item active">Order #{{ order.id }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Order #{{ order.id }}</h1>
+  <span id="status-badge" class="badge fs-6 bg-{{ order.status|status_class }}">{{ order.status }}</span>
+</div>
+<div id="status-toast" class="alert alert-success d-none" role="status"></div>
+
+<div class="card mb-4"><div class="card-body">
+  <div id="order-tracker" class="tracker" data-status="{{ order.status }}" data-status-url="{{ url_for('order_status', order_id=order.id) }}">
+    {% for s in statuses %}
+    <div class="step {% if loop.index0 < idx %}done{% elif loop.index0 == idx %}current{% endif %}">
+      <div class="dot">{{ icons[loop.index0] }}</div><div class="label">{{ s }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="text-center text-muted small mb-0 mt-3">This page updates automatically when the restaurant changes your order status.</p>
+</div></div>
+
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Items</div>
+    <table class="table mb-0">
+      <thead><tr><th>Item</th><th class="text-center">Qty</th><th class="text-end">Subtotal</th></tr></thead>
+      <tbody>{% for i in items %}<tr><td>{{ i.name }}</td><td class="text-center">{{ i.quantity }}</td><td class="text-end">{{ i.subtotal|money }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th colspan="2">Total</th><th class="text-end">{{ order.total|money }} {{ currency }}</th></tr></tfoot>
+    </table></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Delivery &amp; payment</div><div class="card-body">
+    <p><strong>Ordered:</strong> {{ order.order_date }}</p>
+    <p><strong>Delivery address:</strong><br>{{ order.delivery_address }}</p>
+    <strong>Payment attempts:</strong>
+    <ul class="list-unstyled mt-1 mb-0">
+      {% for t in txs %}<li>{{ t.method }} – <span class="badge bg-{{ t.status|status_class }}">{{ t.status }}</span> <span class="text-muted small">{{ t.date }}</span></li>
+      {% else %}<li class="text-muted">No payment recorded.</li>{% endfor %}
+    </ul>
+  </div></div></div>
+</div>
+{% endblock %}

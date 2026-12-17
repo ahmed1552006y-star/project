@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import food_image %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Menu</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('home', category=item.category) }}">{{ item.category }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ item.name }}</li>
+</ol></nav>
+<div class="row g-4">
+  <div class="col-md-6">{{ food_image(item, 'lg') }}</div>
+  <div class="col-md-6">
+    <span class="badge bg-primary mb-2">{{ item.category }}</span>
+    <h1 class="h2">{{ item.name }}</h1>
+    <div class="price-tag fs-3 mb-3">{{ item.price|money }} <small>{{ currency }}</small></div>
+    <h6 class="text-uppercase text-muted">Description</h6>
+    <p>{{ item.description }}</p>
+    <h6 class="text-uppercase text-muted">Ingredients</h6>
+    <p>{% for ing in item.ingredient_list %}<span class="chip">{{ ing }}</span>{% endfor %}</p>
+
+    {% if role == 'customer' %}
+    <form method="post" action="{{ url_for('add_to_cart') }}" class="d-flex gap-2 align-items-end mt-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="food_item_id" value="{{ item.id }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div>
+        <label for="quantity" class="form-label fw-semibold mb-1">Quantity</label>
+        <input type="number" class="form-control qty-input" id="quantity" name="quantity" value="1" min="1" max="50" required>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">Add to Cart</button>
+    </form>
+    {% elif not role %}
+    <a class="btn btn-primary btn-lg mt-4" href="{{ url_for('login', next=request.path) }}">Log in to order</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

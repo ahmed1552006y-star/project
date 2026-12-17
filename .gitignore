@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+instance/*.db
+outbox/*.log
+static/uploads/*
+!static/uploads/.gitkeep
+test_results.json

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('admin_orders') }}">Orders</a></li><li class="breadcrumb-item active">#{{ order.id }}</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Order #{{ order.id }}</h1><span class="badge fs-6 bg-{{ order.status|status_class }}">{{ order.status }}</span>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4"><div class="card-header">Items</div>
+      <table class="table mb-0"><thead><tr><th>Item</th><th class="text-center">Qty</th><th class="text-end">Subtotal</th></tr></thead>
+      <tbody>{% for i in items %}<tr><td>{{ i.name }}</td><td class="text-center">{{ i.quantity }}</td><td class="text-end">{{ i.subtotal|money }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th colspan="2">Total</th><th class="text-end">{{ order.total|money }} {{ currency }}</th></tr></tfoot></table></div>
+    <div class="card"><div class="card-header">Customer &amp; payment</div><div class="card-body">
+      <p class="mb-1"><strong>Customer:</strong> {{ order.customer_name }}</p>
+      <p class="mb-1"><strong>Ordered:</strong> {{ order.order_date }}</p>
+      <p><strong>Delivery address:</strong> {{ order.delivery_address }}</p>
+      <strong>Payment transactions:</strong>
+      <ul class="list-unstyled mb-0 mt-1">{% for t in txs %}<li>#{{ t.id }} · {{ t.method }} · {{ t.amount|money }} · <span class="badge bg-{{ t.status|status_class }}">{{ t.status }}</span> <span class="text-muted small">{{ t.date }}</span></li>
+        {% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+    </div></div>
+  </div>
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-header">Update delivery status</div><div class="card-body">
+    {% if not order.can_be_processed %}
+      <div class="alert alert-warning">The online payment of this order has not been completed, so it cannot be processed yet.</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_order_status', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label fw-semibold" for="status">New status</label>
+      <select class="form-select mb-3" id="status" name="status">
+        {% for s in statuses %}<option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      {% if order.is_cod and order.payment_status == 'Pending' %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="cash_collected" name="cash_collected" checked>
+        <label class="form-check-label" for="cash_collected">Cash collected on delivery (marks the payment as Success when status is “Delivered”)</label>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary w-100" type="submit">Save status &amp; notify customer</button>
+    </form>
+    {% if order.handled_by %}<p class="text-muted small mt-3 mb-0">Handled by Admin #{{ order.handled_by }}</p>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('admin_customers') }}">Customers</a></li><li class="breadcrumb-item active">{{ customer.name }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card"><div class="card-header">Account details</div><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-4">Customer ID</dt><dd class="col-8">{{ customer.id }}</dd>
+      <dt class="col-4">Name</dt><dd class="col-8">{{ customer.name }}</dd>
+      <dt class="col-4">Email</dt><dd class="col-8">{{ customer.email }}</dd>
+      <dt class="col-4">Phone</dt><dd class="col-8">{{ customer.phone }}</dd>
+      <dt class="col-4">Address</dt><dd class="col-8">{{ customer.address }}</dd>
+    </dl></div></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header">Orders ({{ orders|length }})</div>
+    {% if orders %}<table class="table mb-0"><thead><tr><th>Order</th><th>Date</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+      <tbody>{% for o in orders %}<tr><td><a href="{{ url_for('admin_order_detail', order_id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.order_date }}</td><td class="text-end">{{ o.total|money }}</td><td><span class="badge bg-{{ o.status|status_class }}">{{ o.status }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="card-body text-muted">This customer has not placed any orders.</div>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

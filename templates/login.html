@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card auth-card shadow-sm"><div class="card-body">
+  <div class="text-center mb-3"><div class="auth-icon">🔐</div><h1 class="h3">Welcome back</h1>
+    <p class="text-muted mb-0">Log in as a customer or administrator.</p></div>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <div class="mb-3">
+      <label for="email" class="form-label fw-semibold">Email</label>
+      <input type="email" class="form-control" id="email" name="email" value="{{ email }}" required autocomplete="email">
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label fw-semibold">Password</label>
+      <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary w-100 btn-lg" type="submit">Login</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3">
+    <a href="{{ url_for('forgot_password') }}" {% if show_reset %}class="fw-bold"{% endif %}>Forgot password? Reset it</a>
+    <a href="{{ url_for('register') }}">Create account</a>
+  </div>
+</div></div>
+{% endblock %}
